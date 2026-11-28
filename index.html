@@ -3,775 +3,110 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bunker Defense: Web Prototype</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body {
-      background: #0d1117;
-      color: #e6edf3;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-      padding: 14px;
-      gap: 10px;
-    }
-    .topbar {
-      width: 1000px;
-      max-width: 100%;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 10px;
-      padding: 10px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .stats { display: flex; gap: 18px; font-weight: 600; font-size: 15px; }
-    .gold { color: #f2cc60; }
-    .hp { color: #ff7b72; }
-    .wave { color: #79c0ff; }
-    .controls { display: flex; gap: 8px; }
-    button {
-      background: #21262d;
-      color: #e6edf3;
-      border: 1px solid #30363d;
-      border-radius: 7px;
-      padding: 7px 12px;
-      cursor: pointer;
-      font-weight: 600;
-      transition: 0.15s;
-    }
-    button:hover { background: #30363d; border-color: #8b949e; }
-    button.active { background: #1f6feb; border-color: #58a6ff; color: #fff; }
-    button.danger { background: #3d1619; border-color: #f85149; color: #ffa198; }
-    button.danger:hover { background: #5a1d22; }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .workspace {
-      width: 1000px;
-      max-width: 100%;
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-    }
-    canvas {
-      background: #121820;
-      border: 1px solid #30363d;
-      border-radius: 10px;
-      cursor: crosshair;
-      display: block;
-    }
-    .panel {
-      width: 240px;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .panel h3 { font-size: 14px; color: #8b949e; text-transform: uppercase; letter-spacing: 0.5px; }
-    .tower-btn {
-      width: 100%;
-      text-align: left;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 10px;
-    }
-    .tower-btn small { display: block; color: #8b949e; font-weight: 400; font-size: 11px; margin-top: 2px; }
-    .selected-box {
-      background: #0d1117;
-      border: 1px solid #30363d;
-      border-radius: 8px;
-      padding: 10px;
-      font-size: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .row-btns { display: flex; gap: 6px; }
-    .row-btns button { flex: 1; padding: 6px 8px; font-size: 12px; }
-    .hint { font-size: 12px; color: #8b949e; line-height: 1.45; }
-  </style>
+  <title>Bunker Defense: Last Stand</title>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="topbar">
+  <header class="topbar">
     <div class="stats">
-      <div class="gold">Vàng: <span id="goldText">250</span></div>
-      <div class="hp">Căn cứ: <span id="hpText">20</span></div>
-      <div class="wave">Wave: <span id="waveText">0</span></div>
+      <div class="stat gold">Vàng: <span id="goldText">260</span></div>
+      <div class="stat dm">Dark Matter: <span id="dmText">0</span></div>
+      <div class="stat hp">Căn cứ: <span id="hpText">20</span></div>
+      <div class="stat wave">Wave: <span id="waveText">0</span></div>
     </div>
+
     <div class="controls">
-      <button id="btnNextWave">Gọi Wave tiếp</button>
-      <button id="btnSpeed1" class="active">1x</button>
-      <button id="btnSpeed2">2x</button>
-      <button id="btnSpeed3">3x</button>
-      <button id="btnPause">Tạm dừng</button>
-      <button id="btnRestart" class="danger">Chơi lại</button>
+      <button id="btnNextWave" type="button">Gọi Wave</button>
+      <button id="btnSpeed1" class="speed-btn active" type="button">1x</button>
+      <button id="btnSpeed2" class="speed-btn" type="button">2x</button>
+      <button id="btnSpeed3" class="speed-btn" type="button">3x</button>
+      <button id="btnPause" type="button">Tạm dừng</button>
+      <button id="btnRestart" class="danger" type="button">Chơi lại</button>
     </div>
-  </div>
+  </header>
 
-  <div class="workspace">
-    <canvas id="gameCanvas" width="748" height="500"></canvas>
-    <div class="panel">
-      <h3>Xây trụ</h3>
-      <button class="tower-btn" data-type="gatling">
-        <div>
-          Súng Máy
-          <small>Bắn nhanh, trị quái thường</small>
-        </div>
-        <span class="gold">60G</span>
-      </button>
-      <button class="tower-btn" data-type="mortar">
-        <div>
-          Pháo Nổ
-          <small>Nổ lan AoE, tầm trung</small>
-        </div>
-        <span class="gold">110G</span>
-      </button>
-      <button class="tower-btn" data-type="cryo">
-        <div>
-          Băng Giá
-          <small>Làm chậm 45% mục tiêu</small>
-        </div>
-        <span class="gold">95G</span>
-      </button>
-      <button class="tower-btn" data-type="aa">
-        <div>
-          Phòng Không
-          <small>Ưu tiên bắn quái bay</small>
-        </div>
-        <span class="gold">100G</span>
-      </button>
+  <main class="workspace">
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="760" height="520"></canvas>
+    </div>
 
-      <h3>Trụ đang chọn</h3>
-      <div id="selectedInfo" class="selected-box">
-        <span class="hint">Bấm vào trụ trên bản đồ để nâng cấp hoặc bán.</span>
-      </div>
+    <aside class="panel">
+      <section>
+        <h3>Xây trụ</h3>
+        <div class="tower-list">
+          <button class="tower-btn" data-type="gatling" type="button">
+            <span>
+              <strong>Súng Máy</strong>
+              <small>Bắn nhanh, trị quái đông</small>
+            </span>
+            <span class="cost gold">60G</span>
+          </button>
+
+          <button class="tower-btn" data-type="mortar" type="button">
+            <span>
+              <strong>Pháo Nổ</strong>
+              <small>Nổ lan AoE tầm trung</small>
+            </span>
+            <span class="cost gold">110G</span>
+          </button>
+
+          <button class="tower-btn" data-type="cryo" type="button">
+            <span>
+              <strong>Băng Giá</strong>
+              <small>Làm chậm 45% mục tiêu</small>
+            </span>
+            <span class="cost gold">95G</span>
+          </button>
+
+          <button class="tower-btn" data-type="aa" type="button">
+            <span>
+              <strong>Phòng Không</strong>
+              <small>Chuyên diệt quái bay</small>
+            </span>
+            <span class="cost gold">100G</span>
+          </button>
+
+          <button class="tower-btn" data-type="barracks" type="button">
+            <span>
+              <strong>Lính Chặn</strong>
+              <small>Thả lính chặn đường</small>
+            </span>
+            <span class="cost gold">120G</span>
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <h3>Kỹ năng chỉ huy</h3>
+        <div class="skill-row">
+          <button id="btnSkillBarrage" class="skill-btn" type="button">
+            <strong>Mưa Tên Lửa</strong>
+            <small class="dm">25 DM</small>
+          </button>
+          <button id="btnSkillFreeze" class="skill-btn" type="button">
+            <strong>Bão Băng</strong>
+            <small class="dm">30 DM</small>
+          </button>
+        </div>
+      </section>
+
+      <section>
+        <h3>Trụ đang chọn</h3>
+        <div id="selectedInfo" class="selected-box">
+          <p class="hint">Chọn trụ trên bản đồ để nâng cấp hoặc bán.</p>
+        </div>
+      </section>
 
       <p class="hint">
-        • Chọn loại trụ bên phải rồi click lên vùng đất trống (tránh đường đi).<br />
-        • Bấm <b>Esc</b> để hủy chọn.
+        • Phím <b>1–5</b> chọn trụ, <b>Esc</b> hủy chọn.<br />
+        • Hạ quái tinh nhuệ &amp; Boss để nhặt <b>Dark Matter</b>.
       </p>
-    </div>
-  </div>
+    </aside>
+  </main>
 
-  <script>
-    const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
-
-    const goldText = document.getElementById("goldText");
-    const hpText = document.getElementById("hpText");
-    const waveText = document.getElementById("waveText");
-    const selectedInfo = document.getElementById("selectedInfo");
-
-    // Âm thanh nhẹ bằng Web Audio API (không cần file ngoài)
-    let audioCtx = null;
-    function playTone(freq = 440, duration = 0.06, type = "square", gainVal = 0.03) {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (_) {}
-    }
-
-    const waypoints = [
-      { x: -20, y: 120 },
-      { x: 180, y: 120 },
-      { x: 180, y: 360 },
-      { x: 430, y: 360 },
-      { x: 430, y: 140 },
-      { x: 630, y: 140 },
-      { x: 630, y: 400 },
-      { x: 770, y: 400 }
-    ];
-
-    const TOWER_SPECS = {
-      gatling: { name: "Súng Máy", cost: 60, range: 125, fireRate: 0.25, dmg: 14, color: "#58a6ff", aoe: 0, slow: 0, aaOnly: false },
-      mortar:  { name: "Pháo Nổ",  cost: 110, range: 155, fireRate: 1.15, dmg: 46, color: "#f78166", aoe: 58, slow: 0, aaOnly: false },
-      cryo:    { name: "Băng Giá", cost: 95, range: 130, fireRate: 0.75, dmg: 16, color: "#79c0ff", aoe: 42, slow: 0.45, aaOnly: false },
-      aa:      { name: "Phòng Không", cost: 100, range: 185, fireRate: 0.45, dmg: 28, color: "#d2a8ff", aoe: 0, slow: 0, aaOnly: true }
-    };
-
-    let state = {
-      gold: 250,
-      hp: 20,
-      wave: 0,
-      speed: 1,
-      paused: false,
-      gameOver: false,
-      buildType: null,
-      selectedTower: null,
-      mouse: { x: 0, y: 0, inside: false },
-      spawnQueue: [],
-      spawnTimer: 0,
-      towers: [],
-      enemies: [],
-      projectiles: [],
-      particles: [],
-      floatingTexts: []
-    };
-
-    function distToSegment(p, v, w) {
-      const l2 = (w.x - v.x) ** 2 + (w.y - v.y) ** 2;
-      if (l2 === 0) return Math.hypot(p.x - v.x, p.y - v.y);
-      let t = ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2;
-      t = Math.max(0, Math.min(1, t));
-      return Math.hypot(p.x - (v.x + t * (w.x - v.x)), p.y - (v.y + t * (w.y - v.y)));
-    }
-
-    function canPlaceTower(x, y) {
-      if (x < 24 || x > canvas.width - 24 || y < 24 || y > canvas.height - 24) return false;
-      for (let i = 0; i < waypoints.length - 1; i++) {
-        if (distToSegment({ x, y }, waypoints[i], waypoints[i + 1]) < 36) return false;
-      }
-      for (const t of state.towers) {
-        if (Math.hypot(t.x - x, t.y - y) < 38) return false;
-      }
-      return true;
-    }
-
-    function startWave() {
-      if (state.gameOver || state.spawnQueue.length > 0 || state.enemies.length > 0) return;
-      state.wave += 1;
-      const w = state.wave;
-      const count = 6 + w * 2;
-      for (let i = 0; i < count; i++) {
-        let kind = "normal";
-        if (w >= 2 && i % 4 === 3) kind = "tank";
-        if (w >= 3 && i % 5 === 2) kind = "flyer";
-        state.spawnQueue.push({ kind, interval: Math.max(0.35, 0.95 - w * 0.04) });
-      }
-      if (w % 3 === 0) {
-        state.spawnQueue.push({ kind: "boss", interval: 1.2 });
-      }
-      playTone(520, 0.12, "triangle", 0.05);
-    }
-
-    function spawnEnemy(kind) {
-      const scale = 1 + (state.wave - 1) * 0.22;
-      let hp = 65 * scale, speed = 62, reward = 14, radius = 13, color = "#f85149", flying = false, label = "";
-      if (kind === "tank") {
-        hp = 190 * scale; speed = 38; reward = 24; radius = 17; color = "#d29922";
-      } else if (kind === "flyer") {
-        hp = 85 * scale; speed = 82; reward = 20; radius = 13; color = "#a371f7"; flying = true;
-      } else if (kind === "boss") {
-        hp = 520 * scale; speed = 32; reward = 75; radius = 22; color = "#ff453a"; label = "BOSS";
-      }
-      state.enemies.push({
-        x: waypoints[0].x,
-        y: waypoints[0].y - (flying ? 18 : 0),
-        wpIndex: 1,
-        hp,
-        maxHp: hp,
-        baseSpeed: speed,
-        slowTimer: 0,
-        slowFactor: 0,
-        reward,
-        radius,
-        color,
-        flying,
-        label
-      });
-    }
-
-    function addParticle(x, y, color, count = 8) {
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 25 + Math.random() * 90;
-        state.particles.push({
-          x, y,
-          vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd,
-          life: 0.35 + Math.random() * 0.25,
-          color
-        });
-      }
-    }
-
-    function addFloatText(x, y, text, color = "#f2cc60") {
-      state.floatingTexts.push({ x, y, text, color, life: 0.85 });
-    }
-
-    function updateSelectedPanel() {
-      const t = state.selectedTower;
-      if (!t) {
-        selectedInfo.innerHTML = `<span class="hint">Bấm vào trụ trên bản đồ để nâng cấp hoặc bán.</span>`;
-        return;
-      }
-      const upCost = Math.round(t.totalInvested * 0.75);
-      const sellValue = Math.round(t.totalInvested * 0.65);
-      selectedInfo.innerHTML = `
-        <div><b>${t.name}</b> (Lv.${t.level})</div>
-        <div>Sát thương: <b>${Math.round(t.dmg)}</b> | Tầm: <b>${Math.round(t.range)}</b></div>
-        <div class="row-btns">
-          <button id="btnUpgrade" ${state.gold < upCost ? "disabled" : ""}>Nâng (${upCost}G)</button>
-          <button id="btnSell" class="danger">Bán (+${sellValue}G)</button>
-        </div>
-      `;
-      const btnUp = document.getElementById("btnUpgrade");
-      const btnSell = document.getElementById("btnSell");
-      if (btnUp) {
-        btnUp.onclick = () => {
-          if (state.gold < upCost) return;
-          state.gold -= upCost;
-          t.totalInvested += upCost;
-          t.level += 1;
-          t.dmg *= 1.38;
-          t.range += 12;
-          t.fireRate = Math.max(0.08, t.fireRate * 0.9);
-          playTone(680, 0.1, "sine", 0.05);
-          addFloatText(t.x, t.y - 16, `LV.${t.level}!`, "#58a6ff");
-          updateHUD();
-        };
-      }
-      if (btnSell) {
-        btnSell.onclick = () => {
-          state.gold += sellValue;
-          state.towers = state.towers.filter(item => item !== t);
-          state.selectedTower = null;
-          playTone(300, 0.09, "triangle", 0.04);
-          addFloatText(t.x, t.y - 14, `+${sellValue}G`);
-          updateHUD();
-        };
-      }
-    }
-
-    function updateHUD() {
-      goldText.textContent = Math.floor(state.gold);
-      hpText.textContent = Math.max(0, state.hp);
-      waveText.textContent = state.wave;
-      document.querySelectorAll(".tower-btn").forEach(btn => {
-        const type = btn.dataset.type;
-        const cost = TOWER_SPECS[type].cost;
-        btn.classList.toggle("active", state.buildType === type);
-        btn.disabled = state.gold < cost && state.buildType !== type;
-      });
-      document.getElementById("btnNextWave").disabled =
-        state.gameOver || state.spawnQueue.length > 0 || state.enemies.length > 0;
-      updateSelectedPanel();
-    }
-
-    function update(dt) {
-      if (state.paused || state.gameOver) return;
-
-      // Spawn quái
-      if (state.spawnQueue.length > 0) {
-        state.spawnTimer -= dt;
-        if (state.spawnTimer <= 0) {
-          const item = state.spawnQueue.shift();
-          spawnEnemy(item.kind);
-          state.spawnTimer = state.spawnQueue.length > 0 ? state.spawnQueue[0].interval : 0;
-        }
-      }
-
-      // Cập nhật quái
-      for (let i = state.enemies.length - 1; i >= 0; i--) {
-        const e = state.enemies[i];
-        if (e.slowTimer > 0) e.slowTimer -= dt;
-        const spd = e.baseSpeed * (e.slowTimer > 0 ? (1 - e.slowFactor) : 1);
-
-        const targetWp = waypoints[e.wpIndex];
-        if (!targetWp) {
-          state.hp -= e.kind === "boss" ? 5 : 1;
-          addParticle(e.x, e.y, "#f85149", 12);
-          playTone(150, 0.2, "sawtooth", 0.06);
-          state.enemies.splice(i, 1);
-          if (state.hp <= 0) {
-            state.hp = 0;
-            state.gameOver = true;
-          }
-          continue;
-        }
-
-        const tx = targetWp.x;
-        const ty = targetWp.y - (e.flying ? 18 : 0);
-        const dx = tx - e.x;
-        const dy = ty - e.y;
-        const d = Math.hypot(dx, dy);
-        if (d <= spd * dt) {
-          e.x = tx;
-          e.y = ty;
-          e.wpIndex += 1;
-        } else {
-          e.x += (dx / d) * spd * dt;
-          e.y += (dy / d) * spd * dt;
-        }
-      }
-
-      // Trụ ngắm & bắn
-      for (const t of state.towers) {
-        t.cd -= dt;
-        let chosen = null;
-        let bestProgress = -1;
-
-        for (const e of state.enemies) {
-          if (t.aaOnly && !e.flying) continue;
-          if (Math.hypot(e.x - t.x, e.y - t.y) <= t.range) {
-            const progress = e.wpIndex + (1 - Math.min(1, Math.hypot(e.x - waypoints[Math.min(e.wpIndex, waypoints.length - 1)].x, e.y - waypoints[Math.min(e.wpIndex, waypoints.length - 1)].y) / 150));
-            if (progress > bestProgress) {
-              bestProgress = progress;
-              chosen = e;
-            }
-          }
-        }
-
-        if (chosen) {
-          t.angle = Math.atan2(chosen.y - t.y, chosen.x - t.x);
-          if (t.cd <= 0) {
-            t.cd = t.fireRate;
-            const spd = 390;
-            state.projectiles.push({
-              x: t.x + Math.cos(t.angle) * 14,
-              y: t.y + Math.sin(t.angle) * 14,
-              vx: Math.cos(t.angle) * spd,
-              vy: Math.sin(t.angle) * spd,
-              dmg: t.dmg,
-              aoe: t.aoe,
-              slow: t.slow,
-              color: t.color
-            });
-            playTone(t.aoe > 0 ? 220 : 620, 0.04, "square", 0.015);
-          }
-        }
-      }
-
-      // Cập nhật đạn
-      for (let i = state.projectiles.length - 1; i >= 0; i--) {
-        const p = state.projectiles[i];
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-
-        let hit = false;
-        for (const e of state.enemies) {
-          if (Math.hypot(e.x - p.x, e.y - p.y) <= e.radius + 5) {
-            hit = true;
-            if (p.aoe > 0) {
-              addParticle(p.x, p.y, p.color, 10);
-              for (const other of state.enemies) {
-                if (Math.hypot(other.x - p.x, other.y - p.y) <= p.aoe) {
-                  other.hp -= p.dmg;
-                  if (p.slow > 0) {
-                    other.slowTimer = 2.0;
-                    other.slowFactor = p.slow;
-                  }
-                }
-              }
-            } else {
-              addParticle(p.x, p.y, p.color, 4);
-              e.hp -= p.dmg;
-              if (p.slow > 0) {
-                e.slowTimer = 2.0;
-                e.slowFactor = p.slow;
-              }
-            }
-            break;
-          }
-        }
-
-        if (hit || p.x < -20 || p.x > canvas.width + 20 || p.y < -20 || p.y > canvas.height + 20) {
-          state.projectiles.splice(i, 1);
-        }
-      }
-
-      // Xử lý quái chết
-      for (let i = state.enemies.length - 1; i >= 0; i--) {
-        const e = state.enemies[i];
-        if (e.hp <= 0) {
-          state.gold += e.reward;
-          addParticle(e.x, e.y, e.color, 10);
-          addFloatText(e.x, e.y - 10, `+${e.reward}G`);
-          state.enemies.splice(i, 1);
-        }
-      }
-
-      // Hiệu ứng hạt & chữ nổi
-      for (let i = state.particles.length - 1; i >= 0; i--) {
-        const pt = state.particles[i];
-        pt.x += pt.vx * dt;
-        pt.y += pt.vy * dt;
-        pt.life -= dt;
-        if (pt.life <= 0) state.particles.splice(i, 1);
-      }
-      for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
-        const ft = state.floatingTexts[i];
-        ft.y -= 28 * dt;
-        ft.life -= dt;
-        if (ft.life <= 0) state.floatingTexts.splice(i, 1);
-      }
-
-      updateHUD();
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Vẽ đường đi
-      ctx.save();
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = "#26303d";
-      ctx.lineWidth = 44;
-      ctx.beginPath();
-      waypoints.forEach((wp, idx) => idx === 0 ? ctx.moveTo(wp.x, wp.y) : ctx.lineTo(wp.x, wp.y));
-      ctx.stroke();
-
-      ctx.strokeStyle = "#3b495c";
-      ctx.setLineDash([12, 12]);
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.restore();
-
-      // Xem trước vùng đặt trụ
-      if (state.buildType && state.mouse.inside && !state.gameOver) {
-        const spec = TOWER_SPECS[state.buildType];
-        const valid = canPlaceTower(state.mouse.x, state.mouse.y);
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(state.mouse.x, state.mouse.y, spec.range, 0, Math.PI * 2);
-        ctx.fillStyle = valid ? "rgba(88, 166, 255, 0.12)" : "rgba(248, 81, 73, 0.15)";
-        ctx.fill();
-        ctx.strokeStyle = valid ? "#58a6ff" : "#f85149";
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(state.mouse.x, state.mouse.y, 15, 0, Math.PI * 2);
-        ctx.fillStyle = valid ? spec.color : "#f85149";
-        ctx.globalAlpha = 0.65;
-        ctx.fill();
-        ctx.restore();
-      }
-
-      // Tầm bắn trụ đang chọn
-      if (state.selectedTower) {
-        const s = state.selectedTower;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.range, 0, Math.PI * 2);
-        ctx.fillStyle = "rgba(242, 204, 96, 0.1)";
-        ctx.fill();
-        ctx.strokeStyle = "#f2cc60";
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      // Vẽ trụ
-      for (const t of state.towers) {
-        ctx.save();
-        ctx.translate(t.x, t.y);
-        ctx.fillStyle = "#21262d";
-        ctx.strokeStyle = state.selectedTower === t ? "#f2cc60" : t.color;
-        ctx.lineWidth = state.selectedTower === t ? 3 : 2;
-        ctx.beginPath();
-        ctx.arc(0, 0, 15, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.rotate(t.angle);
-        ctx.fillStyle = t.color;
-        ctx.fillRect(0, -4, 20, 8);
-        ctx.restore();
-
-        ctx.fillStyle = "#e6edf3";
-        ctx.font = "bold 11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`L${t.level}`, t.x, t.y + 26);
-      }
-
-      // Vẽ quái
-      for (const e of state.enemies) {
-        ctx.save();
-        if (e.flying) {
-          ctx.fillStyle = "rgba(0,0,0,0.35)";
-          ctx.beginPath();
-          ctx.ellipse(e.x, e.y + 18, e.radius * 0.8, 5, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.fillStyle = e.slowTimer > 0 ? "#79c0ff" : e.color;
-        ctx.beginPath();
-        ctx.arc(e.x, e.y, e.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#0d1117";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-
-        // Thanh máu
-        const bw = e.radius * 2;
-        const pct = Math.max(0, e.hp / e.maxHp);
-        ctx.fillStyle = "#30363d";
-        ctx.fillRect(e.x - bw / 2, e.y - e.radius - 9, bw, 4);
-        ctx.fillStyle = "#3fb950";
-        ctx.fillRect(e.x - bw / 2, e.y - e.radius - 9, bw * pct, 4);
-
-        if (e.label) {
-          ctx.fillStyle = "#f2cc60";
-          ctx.font = "bold 10px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText(e.label, e.x, e.y - e.radius - 13);
-        }
-        ctx.restore();
-      }
-
-      // Vẽ đạn
-      for (const p of state.projectiles) {
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.aoe > 0 ? 5 : 3.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Vẽ hạt & chữ nổi
-      for (const pt of state.particles) {
-        ctx.globalAlpha = Math.max(0, pt.life * 2);
-        ctx.fillStyle = pt.color;
-        ctx.fillRect(pt.x - 2, pt.y - 2, 4, 4);
-      }
-      ctx.globalAlpha = 1;
-
-      for (const ft of state.floatingTexts) {
-        ctx.globalAlpha = Math.min(1, ft.life);
-        ctx.fillStyle = ft.color;
-        ctx.font = "bold 12px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(ft.text, ft.x, ft.y);
-      }
-      ctx.globalAlpha = 1;
-
-      if (state.gameOver) {
-        ctx.fillStyle = "rgba(13, 17, 23, 0.78)";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#ff7b72";
-        ctx.font = "bold 42px sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText("CĂN CỨ ĐÃ THẤT THỦ!", canvas.width / 2, canvas.height / 2 - 10);
-        ctx.fillStyle = "#8b949e";
-        ctx.font = "18px sans-serif";
-        ctx.fillText(`Bạn đã trụ được đến Wave ${state.wave}`, canvas.width / 2, canvas.height / 2 + 28);
-      }
-    }
-
-    // Sự kiện UI
-    document.querySelectorAll(".tower-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const type = btn.dataset.type;
-        state.buildType = state.buildType === type ? null : type;
-        state.selectedTower = null;
-        updateHUD();
-      });
-    });
-
-    canvas.addEventListener("mousemove", e => {
-      const rect = canvas.getBoundingClientRect();
-      state.mouse.x = e.clientX - rect.left;
-      state.mouse.y = e.clientY - rect.top;
-      state.mouse.inside = true;
-    });
-    canvas.addEventListener("mouseleave", () => { state.mouse.inside = false; });
-
-    canvas.addEventListener("click", () => {
-      if (state.gameOver) return;
-      const { x, y } = state.mouse;
-
-      if (state.buildType) {
-        const spec = TOWER_SPECS[state.buildType];
-        if (state.gold >= spec.cost && canPlaceTower(x, y)) {
-          state.gold -= spec.cost;
-          state.towers.push({
-            ...spec,
-            x, y,
-            level: 1,
-            cd: 0,
-            angle: 0,
-            totalInvested: spec.cost
-          });
-          playTone(460, 0.08, "sine", 0.04);
-          addParticle(x, y, spec.color, 8);
-          state.buildType = null;
-        }
-        updateHUD();
-        return;
-      }
-
-      const clickedTower = state.towers.find(t => Math.hypot(t.x - x, t.y - y) <= 18);
-      state.selectedTower = clickedTower || null;
-      updateHUD();
-    });
-
-    window.addEventListener("keydown", e => {
-      if (e.key === "Escape") {
-        state.buildType = null;
-        state.selectedTower = null;
-        updateHUD();
-      }
-    });
-
-    document.getElementById("btnNextWave").onclick = () => { startWave(); updateHUD(); };
-    document.getElementById("btnPause").onclick = function () {
-      state.paused = !state.paused;
-      this.textContent = state.paused ? "Tiếp tục" : "Tạm dừng";
-      this.classList.toggle("active", state.paused);
-    };
-
-    function setSpeed(spd, btnId) {
-      state.speed = spd;
-      ["btnSpeed1", "btnSpeed2", "btnSpeed3"].forEach(id => {
-        document.getElementById(id).classList.toggle("active", id === btnId);
-      });
-    }
-    document.getElementById("btnSpeed1").onclick = () => setSpeed(1, "btnSpeed1");
-    document.getElementById("btnSpeed2").onclick = () => setSpeed(2, "btnSpeed2");
-    document.getElementById("btnSpeed3").onclick = () => setSpeed(3, "btnSpeed3");
-
-    function resetGame() {
-      state = {
-        gold: 250,
-        hp: 20,
-        wave: 0,
-        speed: 1,
-        paused: false,
-        gameOver: false,
-        buildType: null,
-        selectedTower: null,
-        mouse: state.mouse,
-        spawnQueue: [],
-        spawnTimer: 0,
-        towers: [],
-        enemies: [],
-        projectiles: [],
-        particles: [],
-        floatingTexts: []
-      };
-      document.getElementById("btnPause").textContent = "Tạm dừng";
-      document.getElementById("btnPause").classList.remove("active");
-      setSpeed(1, "btnSpeed1");
-      updateHUD();
-    }
-    document.getElementById("btnRestart").onclick = resetGame;
-
-    let lastTime = performance.now();
-    function loop(now) {
-      const rawDt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-      update(rawDt * state.speed);
-      draw();
-      requestAnimationFrame(loop);
-    }
-
-    updateHUD();
-    requestAnimationFrame(loop);
-  </script>
+  <script src="config.js"></script>
+  <script src="map.js"></script>
+  <script src="entities.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
