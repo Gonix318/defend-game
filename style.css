@@ -1,0 +1,261 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:root {
+  --bg: #0d1117;
+  --panel: #161b22;
+  --panel-alt: #0d1117;
+  --border: #30363d;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --gold: #f2cc60;
+  --dm: #bc8cff;
+  --hp: #ff7b72;
+  --wave: #79c0ff;
+  --accent: #1f6feb;
+  --accent-border: #58a6ff;
+  --danger-bg: #3d1619;
+  --danger-border: #f85149;
+  --danger-text: #ffa198;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.topbar {
+  width: 1036px;
+  max-width: 100%;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.stats {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.stat.gold { color: var(--gold); }
+.stat.dm { color: var(--dm); }
+.stat.hp { color: var(--hp); }
+.stat.wave { color: var(--wave); }
+
+.controls {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+button {
+  background: #21262d;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 7px 11px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, transform 0.06s ease;
+}
+
+button:hover:not(:disabled) {
+  background: #30363d;
+  border-color: #8b949e;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+button.active {
+  background: var(--accent);
+  border-color: var(--accent-border);
+  color: #ffffff;
+}
+
+button.danger {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+button.danger:hover:not(:disabled) {
+  background: #571d22;
+}
+
+button:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.workspace {
+  width: 1036px;
+  max-width: 100%;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.canvas-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+
+canvas {
+  width: 100%;
+  max-width: 760px;
+  height: auto;
+  aspect-ratio: 760 / 520;
+  background: #101620;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  cursor: crosshair;
+  display: block;
+}
+
+.panel {
+  width: 262px;
+  flex-shrink: 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.panel h3 {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--muted);
+}
+
+.tower-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tower-btn {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  padding: 8px 10px;
+}
+
+.tower-btn strong {
+  display: block;
+  font-size: 13px;
+}
+
+.tower-btn small {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+  margin-top: 1px;
+}
+
+.tower-btn .cost {
+  font-weight: 700;
+  font-size: 13px;
+  margin-left: 8px;
+}
+
+.gold { color: var(--gold); }
+.dm { color: var(--dm); }
+
+.skill-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.skill-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 9px;
+}
+
+.skill-btn strong {
+  font-size: 12px;
+}
+
+.skill-btn small {
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.selected-box {
+  background: var(--panel-alt);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 12.5px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.row-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.row-btns button {
+  flex: 1;
+  padding: 6px 8px;
+  font-size: 12px;
+}
+
+.hint {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 920px) {
+  .workspace {
+    flex-direction: column;
+    align-items: center;
+  }
+  .panel {
+    width: 100%;
+    max-width: 760px;
+  }
+}
